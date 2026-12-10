@@ -1,26 +1,40 @@
-import type { Metadata } from "next";
-import { Nunito, Varela_Round } from "next/font/google";
-import CustomCursor from "@/components/CustomCursor";
-import GrainOverlay from "@/components/GrainOverlay";
-import SmoothScrollProvider from "@/components/SmoothScrollProvider";
-import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/themes";
+import type { Metadata, Viewport } from "next";
+import { Instrument_Serif, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import AmbientLayer from "@/components/AmbientLayer";
+import RevealFallback from "@/components/RevealFallback";
+import { profile } from "@/data/portfolio";
 import "./globals.css";
 
-const nunito = Nunito({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-heading",
-  weight: ["400", "600", "700", "800", "900"],
+  variable: "--font-space-grotesk",
 });
 
-const varelaRound = Varela_Round({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-jetbrains-mono",
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
   weight: "400",
+  style: "italic",
+  variable: "--font-instrument-serif",
 });
 
 export const metadata: Metadata = {
-  title: "Shiwam Vishwakarma | Portfolio",
-  description: "Full-Stack Engineer · AI Systems · System Design",
+  title: `${profile.firstName} ${profile.lastName} — Full-Stack Engineer`,
+  description: profile.description,
+  openGraph: {
+    title: `${profile.firstName} ${profile.lastName} — Full-Stack Engineer`,
+    description: profile.description,
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0b0c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -31,19 +45,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme={DEFAULT_THEME}
-      className={`${nunito.variable} ${varelaRound.variable}`}
-      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${instrumentSerif.variable}`}
     >
-      <head>
-        {/* Applies the saved palette during HTML parsing, before the first
-            paint, so a non-default theme never flashes the default one. */}
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body className="antialiased font-body">
-        <CustomCursor />
-        <GrainOverlay />
-        <SmoothScrollProvider>{children}</SmoothScrollProvider>
+      <body>
+        <AmbientLayer />
+        <RevealFallback />
+        {children}
       </body>
     </html>
   );
